@@ -88,7 +88,7 @@ function lastSchoolDays(n){
   return out.reverse();
 }
 function seedDemo(){
-  const names=[['فهد الدوسري','966500000100'],['يوسف المطيري','966500000101'],['ماجد الغامدي','966500000102'],['طلال الشهري','966500000103'],['كريم العمري','966500000104'],['عبدالله السبيعي','966500000105'],['جواهر المالكي','966500000106'],['سلطان الحربي','966500000107'],['ريان القحطاني','966500000108'],['عمر الزهراني','966500000109'],['بدر العتيبي','966500000110'],['ناصر الشمري','966500000111']];
+  const names=[['فهد الدوسري','05xxxxxxxx'],['يوسف المطيري','05xxxxxxxx'],['ماجد الغامدي','05xxxxxxxx'],['طلال الشهري','05xxxxxxxx'],['كريم العمري','05xxxxxxxx'],['عبدالله السبيعي','05xxxxxxxx'],['جواهر المالكي','05xxxxxxxx'],['سلطان الحربي','05xxxxxxxx'],['ريان القحطاني','05xxxxxxxx'],['عمر الزهراني','05xxxxxxxx'],['بدر العتيبي','05xxxxxxxx'],['ناصر الشمري','05xxxxxxxx']];
   const students=names.map(([name,phone],i)=>({id:'s'+(i+1),name,phone}));
   const days=lastSchoolDays(12);
   const absent={0:[2,7],1:[0,5,9],2:[3],3:[],4:[6],5:[1,10],6:[4],7:[8],8:[2,11],9:[],10:[5],11:[0,9]};
@@ -238,7 +238,7 @@ function studentModal(id){
   openModal(`<h3>${s?'تعديل بيانات الطالب':'إضافة طالب'}</h3>
     <p class="muted">اسم الطالب ورقم ولي الأمر (برمز الدولة) عشان تقدر تبعتله من صفحة الطالب.</p>
     <div class="field"><label>اسم الطالب</label><input id="sn" maxlength="50" value="${s?esc(s.name):''}" placeholder="مثال: فهد الدوسري"></div>
-    <div class="field"><label>رقم ولي الأمر</label><input id="sp" class="ltr" maxlength="20" value="${s?esc(s.phone||''):''}" placeholder="966500000100"></div>
+    <div class="field"><label>رقم ولي الأمر</label><input id="sp" class="ltr" maxlength="20" value="${s?esc(s.phone||''):''}" placeholder="05xxxxxxxx"></div>
     <div class="mact"><button class="btn primary" data-act="save-student" data-id="${s?s.id:''}">حفظ</button>
     <button class="btn ghost" data-act="close-modal">إلغاء</button></div>`);
   setTimeout(()=>{const el=$('#sn');if(el)el.focus()},40);
@@ -457,7 +457,7 @@ function parentModal(id){
     <p class="muted">رسالة جاهزة فيها حالة ${esc(s.name)}. عدّلها زي ما تحب قبل الإرسال.</p>
     <textarea id="pmsg" class="msgbox">${esc(msg)}</textarea>
     <div class="mact">
-      <button class="btn primary" data-act="wa" data-id="${s.id}">${I.wa} واتساب</button>
+      <button class="btn primary" data-act="wa" data-id="${s.id}">${I.wa} ${DB.demo?'واتساب (متوقف في التجربة)':'واتساب'}</button>
       <button class="btn soft" data-act="copy">${I.copy} نسخ</button>
       <button class="btn ghost" data-act="close-modal">إغلاق</button>
     </div>`);
@@ -465,6 +465,7 @@ function parentModal(id){
 function sendWa(id){
   const s=DB.students.find(x=>x.id===id);if(!s)return;
   const t=$('#pmsg').value;
+  if(DB.demo||/x/i.test(s.phone||'')){toast('الإرسال متوقف في النسخة التجريبية — الرسالة تظهر هنا بس. انسخها لو حابب');return}
   if(!s.phone){toast('ضيف رقم ولي الأمر من تعديل بيانات الطالب');return}
   const ph=s.phone.replace(/\D/g,'');
   window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(t),'_blank');
