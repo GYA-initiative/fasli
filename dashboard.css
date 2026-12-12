@@ -80,3 +80,6 @@
 /* روابط بشكل أزرار نصية */
 a.linkbtn{text-decoration:none}
 a.linkbtn:hover{text-decoration:underline}
+
+/* عدد المصحّح من إجمالي الطلاب */
+.gcount{font-size:12px;color:#5b6b85;font-weight:700;min-width:76px;text-align:center}
