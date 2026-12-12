@@ -203,7 +203,7 @@ function render(){
     '<div class="secthead"><h3>الدرجات لكل تقييم</h3><span class="muted">متوسط الفصل <span class="num">'+pct(c.grades)+'</span></span></div>'+
     (as.length
       ? as.map(x=>'<div class="grow"><span>'+esc(x.as.name)+'</span>'+
-          '<span class="gnum">'+x.cnt+' من '+DB.students.length+'</span>'+
+          '<span class="gcount"><span class="num">'+x.cnt+'</span> من <span class="num">'+DB.students.length+'</span></span>'+
           '<span class="gbar"><i style="width:'+(x.avg==null?0:clamp(x.avg,2,100))+'%"></i></span>'+
           '<span class="gp">'+pct(x.avg)+'</span></div>').join('')
       : '<div class="empty sm">لسه مفيش تقييمات. ضيف تقييم من تبويب الدرجات.</div>')+
