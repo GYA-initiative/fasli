@@ -1,6 +1,6 @@
 /* فصلي — مساعد المدرس لإدارة الفصول */
-const LS='fasli.v1', SESS='fasli.session';
-let DB=null, TAB='students', ATT_DATE=null, SQ='', CUR=null;
+const LS='fasli.v1', SESS='fasli.session', TLS='fasli.trial', TSESS='fasli.trial.session';
+let DB=null, TAB='students', ATT_DATE=null, SQ='', CUR=null, TRIAL=false;
 
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -24,6 +24,7 @@ const I={
   check:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
   x:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
   phone:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h3l1.5 4-2 1.5a10 10 0 0 0 5 5l1.5-2 4 1.5v3A2 2 0 0 1 17.8 18C10.7 17.4 6.6 13.3 6 6.2A2 2 0 0 1 7 3.5z"/></svg>',
+  play:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.4v13.2L19 12 8 5.4z"/></svg>',
   gear:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1A2 2 0 1 1 4.2 17l.1-.1A1.7 1.7 0 0 0 3.1 14a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.2-2.9l-.1-.1A2 2 0 1 1 7 4.2l.1.1a1.7 1.7 0 0 0 2.9-1.2 2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9 2 2 0 1 1 0 4z"/></svg>',
   edit:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg>',
   trash:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9.5 7V4.8h5V7"/><path d="M6.5 7l1 12.2h9L17.5 7"/></svg>',
@@ -40,7 +41,7 @@ const todayStr=()=>ymd(new Date());
 function arDate(s){try{return new Intl.DateTimeFormat('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long'}).format(new Date(s+'T12:00:00'))}catch(e){return s}}
 function shortDate(s){const p=s.split('-');return p[2]+'/'+p[1]}
 function toast(m){const t=$('#toast');if(!t)return;t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2200)}
-function save(){try{localStorage.setItem(LS,JSON.stringify(DB))}catch(e){toast('مش قادر أحفظ على الجهاز')}}
+function save(){try{localStorage.setItem(TRIAL?TLS:LS,JSON.stringify(DB))}catch(e){toast('مش قادر أحفظ على الجهاز')}}
 function loadDB(){try{const r=localStorage.getItem(LS);if(r){DB=JSON.parse(r);return !!(DB&&DB.teacher)}}catch(e){}return false}
 async function hashPass(s){
   try{
@@ -112,6 +113,29 @@ function seedDemo(){
     className:'3/2',students,attendance,assessments,grades};
 }
 
+/* ---------- trial (demo) session ---------- */
+function startTrial(){
+  TRIAL=true;
+  let d=null;
+  try{const r=localStorage.getItem(TLS);if(r)d=JSON.parse(r)}catch(e){}
+  DB=(d&&d.teacher)?d:seedDemo();
+  save();
+  try{localStorage.setItem(TSESS,'1')}catch(e){}
+  ATT_DATE=todayStr();TAB='students';CUR=null;closeModal();
+  renderApp();
+  toast('دي نسخة تجريبية — بيانات وهمية، وحسابك مش بتتأثر');
+}
+function endTrial(){
+  TRIAL=false;
+  try{localStorage.removeItem(TSESS)}catch(e){}
+  closeModal();DB=null;
+  if(loadDB())renderLogin();else renderSetup();
+}
+function trialBtn(){
+  return `<div class="orsep"><span>أو</span></div>
+    <button class="btn trial authbtn" id="trial">${I.play}<span>جرّب فصلي من غير تسجيل</span></button>`;
+}
+
 /* ---------- auth screens ---------- */
 function renderSetup(){
   $('#root').innerHTML=`<div class="auth"><div class="authcard">
@@ -123,8 +147,9 @@ function renderSetup(){
     <div class="field"><label>اسم الفصل</label><input id="tc" placeholder="مثال: 3/2" maxlength="20" value="3/2"></div>
     <button class="btn primary authbtn" id="mk">إنشاء الحساب</button>
     <div class="msg" id="m"></div>
+    ${trialBtn()}
+    <p class="note trialnote">12 طالب وهمي بحضور ودرجات — تتفرج على النظام كله قبل ما تعمل حساب. التجربة في مساحة لوحدها، مش بتلمس أي بيانات حقيقية.</p>
     <div class="authlinks">
-      <button class="linkbtn" id="demo">تجربة سريعة ببيانات جاهزة</button>
       <p class="note">البيانات تتحفظ على جهازك بس، وتقدر تصدّر نسخة احتياطية من الإعدادات في أي وقت.</p>
     </div>
   </div></div>`;
@@ -136,9 +161,7 @@ function renderSetup(){
     DB={v:1,teacher:{name:n,email:e,hash:await hashPass(p)},className:c,students:[],attendance:{},assessments:[],grades:{}};
     save();localStorage.setItem(SESS,'1');ATT_DATE=todayStr();TAB='students';CUR=null;renderApp();toast('أهلًا بيك في فصلي');
   };
-  $('#demo').onclick=()=>{
-    DB=seedDemo();save();localStorage.setItem(SESS,'1');ATT_DATE=todayStr();TAB='students';CUR=null;renderApp();toast('دي بيانات تجريبية تقدر تمسحها من الإعدادات');
-  };
+  $('#trial').onclick=startTrial;
   function msg(t){$('#m').textContent=t}
 }
 function renderLogin(){
@@ -149,6 +172,8 @@ function renderLogin(){
     <div class="field"><label>كلمة السر</label><input id="lp" type="password" placeholder="كلمة السر" maxlength="60"></div>
     <button class="btn primary authbtn" id="li">تسجيل الدخول</button>
     <div class="msg" id="m"></div>
+    ${trialBtn()}
+    <p class="note trialnote">تدخل ببيانات وهمية من غير كلمة سر — بيانات حسابك على الجهاز مش بتتأثر.</p>
     <div class="authlinks"><p class="note">كلمة السر محفوظة على الجهاز ده بس. لو نسيتها، امسح البيانات من متصفح الجهاز وأنشئ حساب جديد.</p></div>
   </div></div>`;
   const go=async()=>{
@@ -161,6 +186,7 @@ function renderLogin(){
   };
   $('#li').onclick=go;
   $('#lp').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+  $('#trial').onclick=startTrial;
 }
 
 /* ---------- app shell ---------- */
@@ -177,7 +203,8 @@ function renderApp(){
         <button class="iconbtn" data-act="settings" title="الإعدادات">${I.gear}</button>
       </div>
     </div>
-    ${DB.demo?`<div class="demobar"><span>بيانات تجريبية للتجربة — الطلاب والحضور والدرجات مش حقيقية.</span><button class="linkbtn" data-act="fresh">امسحها وابدأ بفصلي</button></div>`:''}
+    ${TRIAL?`<div class="demobar trialbar"><span>نسخة تجريبية — البيانات وهمية ومحفوظة لوحدها، مش على حسابك.</span><button class="linkbtn" data-act="exit-trial">اخرج من التجربة</button></div>`
+    :DB.demo?`<div class="demobar"><span>بيانات تجريبية للتجربة — الطلاب والحضور والدرجات مش حقيقية.</span><button class="linkbtn" data-act="fresh">امسحها وابدأ بفصلي</button></div>`:''}
     <div class="tabs">${tabBtn('students','الطلاب',I.users)}${tabBtn('attendance','الغياب',I.cal)}${tabBtn('grades','الدرجات',I.grades)}${tabBtn('honor','لوحة الشرف',I.trophy)}</div>
     <div id="pane"></div>
   </div>`;
@@ -504,6 +531,7 @@ function exportData(){
 }
 function importData(file){
   if(!file)return;
+  if(TRIAL){toast('الاستيراد مش متاح في التجربة — اعمل حساب الأول');return}
   const r=new FileReader();
   r.onload=()=>{
     try{
@@ -515,6 +543,7 @@ function importData(file){
   r.readAsText(file);
 }
 function resetAll(){
+  if(TRIAL){confirmModal('مسح بيانات التجربة','هتتشال بيانات التجربة من الجهاز وترجع لشاشة الدخول. بيانات حسابك مش بتتأثر.','reset-do','');return}
   confirmModal('مسح كل البيانات','هيتشال كل الطلاب والحضور والدرجات من الجهاز ده. خد نسخة احتياطية الأول لو محتاجها.','reset-do','');
 }
 
@@ -534,7 +563,8 @@ document.addEventListener('click',e=>{
   if(act==='tab'){TAB=b.dataset.t;CUR=null;renderApp();}
   else if(act==='open'){CUR=id;renderApp();}
   else if(act==='back'){CUR=null;renderApp();}
-  else if(act==='logout'){localStorage.removeItem(SESS);renderLogin();}
+  else if(act==='logout'){if(TRIAL){endTrial();return}localStorage.removeItem(SESS);renderLogin();}
+  else if(act==='exit-trial'){endTrial();}
   else if(act==='add-student'){studentModal(null);}
   else if(act==='edit-student'){studentModal(id);}
   else if(act==='save-student'){saveStudent(id||null);}
@@ -556,7 +586,10 @@ document.addEventListener('click',e=>{
   else if(act==='export'){exportData();}
   else if(act==='import'){const i=$('#imp');if(i)i.click();}
   else if(act==='reset'){resetAll();}
-  else if(act==='reset-do'){localStorage.removeItem(LS);localStorage.removeItem(SESS);DB=null;closeModal();renderSetup();}
+  else if(act==='reset-do'){
+    if(TRIAL){try{localStorage.removeItem(TLS);localStorage.removeItem(TSESS)}catch(e){}TRIAL=false;DB=null;closeModal();if(loadDB())renderLogin();else renderSetup();return}
+    localStorage.removeItem(LS);localStorage.removeItem(SESS);DB=null;closeModal();renderSetup();
+  }
   else if(act==='close-modal'){closeModal();}
 });
 document.addEventListener('change',e=>{
@@ -573,15 +606,23 @@ $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()})
   const pre=loadDB();
   if(p.get('demo')==='1'&&!pre){DB=seedDemo();save();try{localStorage.setItem(SESS,'1')}catch(e){}}
   const has=loadDB();
+  const trialOn=(()=>{try{return localStorage.getItem(TSESS)==='1'&&!!localStorage.getItem(TLS)}catch(e){return false}})();
   if(has&&localStorage.getItem(SESS)==='1'){
     ATT_DATE=(p.get('demo')==='1'&&datesDesc()[0])?datesDesc()[0]:todayStr();
     routeFromHash();renderApp();
   }
   else if(has){renderLogin();}
+  else if(trialOn){
+    TRIAL=true;
+    try{DB=JSON.parse(localStorage.getItem(TLS))}catch(e){DB=null}
+    if(!DB||!DB.teacher){DB=seedDemo();save()}
+    ATT_DATE=todayStr();routeFromHash();renderApp();
+  }
   else{renderSetup();}
   window.addEventListener('hashchange',()=>{
     if(!DB)return;
-    try{if(localStorage.getItem(SESS)!=='1')return}catch(e){}
+    const live=(()=>{try{return TRIAL?localStorage.getItem(TSESS)==='1':localStorage.getItem(SESS)==='1'}catch(e){return false}})();
+    if(!live)return;
     routeFromHash();renderApp();
   });
 })();
