@@ -1,0 +1,88 @@
+/* لوحة الإدارة — نفس لغة تصميم فصلي: أبيض وأسود وأزرق */
+.owrap{max-width:1120px;margin:0 auto;padding:18px 16px 48px}
+.otop{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.otop .brand{display:flex;align-items:center;gap:11px}
+.otop .brand .logo{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(140deg,#3b7bff,#1f4fd6);box-shadow:0 10px 22px rgba(47,107,255,.28)}
+.otop h1{font-size:21px;line-height:1.1}
+.otop p{margin:2px 0 0;font-size:11.5px;color:#7c8aa2;font-weight:600}
+
+.kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid #e9eef6;border-radius:16px;padding:14px;box-shadow:0 10px 24px rgba(23,43,77,.05)}
+.kpi .kh{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.kpi .ico{width:32px;height:32px;flex:0 0 32px;border-radius:10px;display:grid;place-items:center}
+.kpi .ico svg{width:16px;height:16px}
+.kpi .ico.blue{background:#eaf1ff;color:#1f4fd6}
+.kpi .ico.green{background:#eefaf3;color:#12a150}
+.kpi .ico.amber{background:#fff7e8;color:#b4761a}
+.kpi small{font-size:11.5px;color:#7c8aa2;font-weight:700}
+.kpi b{display:block;font-size:22px;font-weight:800;line-height:1.2}
+.kpi .knote{display:block;font-size:11.5px;color:#8794a8;font-weight:600;margin-top:3px}
+
+.otabs{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #e6ecf6;border-radius:16px;padding:6px;margin-bottom:16px;
+  box-shadow:0 10px 26px rgba(23,43,77,.05);flex-wrap:wrap}
+.otab{border:0;background:transparent;color:#5b6b85;font-family:inherit;font-size:13.5px;font-weight:700;padding:10px 18px;border-radius:11px;cursor:pointer;transition:.15s}
+.otab:hover{background:#f5f8ff;color:#2b4b8f}
+.otab.on{background:#eaf1ff;color:#1f4fd6;box-shadow:inset 0 0 0 1px #dbe7ff}
+.otabs .iconbtn{margin-inline-start:auto}
+
+/* جداول */
+.otable{width:100%;border-collapse:collapse;font-size:13px}
+.otable th{text-align:right;font-size:11.5px;font-weight:800;color:#7c8aa2;padding:10px 12px;border-bottom:1px solid #eef2f8;white-space:nowrap}
+.otable td{padding:11px 12px;border-bottom:1px solid #f3f6fb;vertical-align:middle}
+.otable tr:last-child td{border-bottom:0}
+.trow{cursor:pointer}
+.trow:hover td{background:#f8faff}
+.otable td.num{font-weight:700;color:#3f5b8f;white-space:nowrap}
+.tname{display:flex;align-items:center;gap:9px}
+.tname b{font-size:13px;display:block;line-height:1.3}
+.tname small{direction:ltr;display:block;font-size:11px;color:#8794a8;font-weight:600}
+.tname .av{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:#eaf1ff;color:#1f4fd6;font-weight:800;font-size:13px;flex:0 0 34px}
+.tname .av.sm{width:28px;height:28px;border-radius:9px;font-size:12px;flex:0 0 28px}
+.pill2{display:inline-block;background:#eaf1ff;color:#1f4fd6;border-radius:9px;padding:3px 10px;font-size:12px;font-weight:800}
+.btn.sm{padding:7px 12px;font-size:12px;border-radius:10px}
+.empty.sm{padding:14px;font-size:12.5px}
+
+/* تفاصيل المعلم */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0}
+.stat{background:#fff;border:1px solid #e9eef6;border-radius:16px;padding:13px;display:flex;align-items:center;gap:11px;box-shadow:0 10px 24px rgba(23,43,77,.05)}
+.stat .ico{width:34px;height:34px;flex:0 0 34px;border-radius:11px;display:grid;place-items:center}
+.stat .ico svg{width:17px;height:17px}
+.stat .ico.blue{background:#eaf1ff;color:#1f4fd6}
+.stat .ico.green{background:#eefaf3;color:#12a150}
+.stat .ico.amber{background:#fff7e8;color:#b4761a}
+.stat small{display:block;font-size:11.5px;color:#7c8aa2;font-weight:700}
+.stat b{font-size:20px;font-weight:800;line-height:1.2}
+.stat b.sm2{font-size:13.5px;font-weight:700;color:#3f5b8f}
+
+/* شات */
+.chatgrid{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:12px;align-items:start}
+.roomlist{padding:8px;display:flex;flex-direction:column;gap:6px;max-height:min(70vh,620px);overflow-y:auto}
+.room{display:flex;align-items:center;gap:10px;border:0;background:transparent;border-radius:12px;padding:10px;cursor:pointer;text-align:right;font-family:inherit;width:100%}
+.room:hover{background:#f5f8ff}
+.room.on{background:#eaf1ff}
+.room .rav{width:36px;height:36px;flex:0 0 36px;border-radius:12px;background:#eaf1ff;color:#1f4fd6;display:grid;place-items:center;font-weight:800;font-size:13px}
+.room.on .rav{background:#1f4fd6;color:#fff}
+.room b{display:block;font-size:13px;color:#16233d}
+.room small{display:block;font-size:11px;color:#8794a8;font-weight:600}
+.chatcard{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.chathead{padding:12px 16px;border-bottom:1px solid #eef2f8;background:#fff}
+.chathead b{font-size:13.5px}
+.chathead small{display:block;font-size:11.5px;color:#8794a8;font-weight:600;margin-top:2px}
+.chatlist{height:min(56vh,500px);overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:9px;background:#fbfcfe}
+.msg{max-width:78%;display:flex;flex-direction:column;gap:3px;padding:9px 12px;border-radius:14px;background:#fff;border:1px solid #e9eef6;box-shadow:0 4px 12px rgba(23,43,77,.04)}
+.msg.mine{margin-inline-start:auto;background:#eaf1ff;border-color:#dbe7ff}
+.msg.theirs{margin-inline-end:auto}
+.msg.fromown{border-color:#bcd3ff;background:#f2f6ff}
+.mwho{font-size:11px;font-weight:800;color:#1f4fd6}
+.mbody{font-size:13.5px;font-weight:600;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.mtime{font-size:10.5px;color:#93a0b4;font-weight:700}
+.chatcompose{display:flex;gap:8px;padding:10px;border-top:1px solid #eef2f8;background:#fff}
+.chatcompose input{flex:1;height:44px;border:1px solid #e6ecf6;border-radius:12px;padding:0 13px;font-family:inherit;font-size:13.5px;font-weight:600;outline:0;min-width:0}
+.chatcompose input:focus{border-color:#9dbcff;box-shadow:0 0 0 3px rgba(59,123,255,.14)}
+
+@media(max-width:760px){
+  .chatgrid{grid-template-columns:1fr}
+  .roomlist{max-height:200px}
+  .otable th:nth-child(6),.otable td:nth-child(6){display:none}
+}

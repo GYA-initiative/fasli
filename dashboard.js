@@ -116,12 +116,9 @@ function loadDB(){
   }catch(e){return null}
 }
 
-let DB=null;
+let DB=null,demoOnly=false;
 const params=new URLSearchParams(location.search);
 const demoReq=params.get('demo')==='1';
-const saved=loadDB();
-let demoOnly=false;
-if(demoReq&&!saved){DB=seedDemo();demoOnly=true}else{DB=saved}
 
 /* ---------- render ---------- */
 function setHead(){
@@ -134,7 +131,7 @@ function setHead(){
   if(sub)sub.textContent='فصل '+String(DB.className||'—')+' · '+(DB.teacher&&DB.teacher.name?DB.teacher.name:'');
   if(badge)badge.innerHTML='<b>'+esc(DB.className||'—')+'</b><span>عدد الطلاب: '+DB.students.length+'</span>';
 }
-function setBar(){
+function setBar(online){
   const bar=$('#dbar');
   if(!bar)return;
   if(demoOnly){
@@ -142,7 +139,9 @@ function setBar(){
   }else if(DB&&DB.demo){
     bar.innerHTML='<div class="dbar"><span>البيانات دي تجريبية (زي ما هي في فصلي). امسحها من التطبيق عشان تبدأ بفصلك.</span><a class="linkbtn" href="./">فتح فصلي</a></div>';
   }else{
-    bar.innerHTML='<div class="dbar note"><span>اللوحة بتقرأ بيانات فصلي المحفوظة على المتصفح ده. أي تعديل في التطبيق يظهر هنا بعد التحديث.</span></div>';
+    bar.innerHTML=online
+      ? '<div class="dbar note"><span>اللوحة بتقرأ بيانات فصلك من حسابك مباشرة. أي تعديل في التطبيق يظهر هنا بعد التحديث.</span></div>'
+      : '<div class="dbar note"><span>اللوحة بتقرأ بيانات فصلي المحفوظة على المتصفح ده. أي تعديل في التطبيق يظهر هنا بعد التحديث.</span></div>';
   }
 }
 function emptyState(kind){
@@ -236,8 +235,21 @@ function render(){
 }
 
 /* ---------- boot ---------- */
-setHead();
-if(!DB)emptyState('no-data');
-else if(!DB.students.length)emptyState('empty');
-else{setBar();render()}
+(async function(){
+  let online=false;
+  try{
+    if(window.Store){
+      const s=await Store.session();
+      if(s){DB=await Store.classOf();online=!!DB;}
+    }
+  }catch(e){DB=null}
+  if(!DB){
+    const saved=loadDB();
+    if(demoReq&&!saved){DB=seedDemo();demoOnly=true}else{DB=saved}
+  }
+  setHead();
+  if(!DB)emptyState('no-data');
+  else if(!DB.students.length)emptyState('empty');
+  else{setBar(online);render()}
+})();
 })();

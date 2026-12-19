@@ -247,3 +247,20 @@ button{font-family:inherit}
   .hn{min-width:84px;font-size:13px}
   .authcard{padding:22px 18px}
 }
+
+/* ---------- الشات ---------- */
+.segs{display:inline-flex;gap:4px;background:#fff;border:1px solid #e6ecf6;border-radius:14px;padding:5px;margin-bottom:12px;box-shadow:0 8px 20px rgba(23,43,77,.05);flex-wrap:wrap}
+.seg{border:0;background:transparent;color:#5b6b85;font-family:inherit;font-size:12.5px;font-weight:700;padding:8px 14px;border-radius:10px;cursor:pointer}
+.seg.on{background:#eaf1ff;color:#1f4fd6;box-shadow:inset 0 0 0 1px #dbe7ff}
+.chatcard{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.chatlist{height:min(58vh,520px);overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:9px;background:#fbfcfe}
+.msg{max-width:78%;display:flex;flex-direction:column;gap:3px;padding:9px 12px;border-radius:14px;background:#fff;border:1px solid #e9eef6;box-shadow:0 4px 12px rgba(23,43,77,.04)}
+.msg.mine{margin-inline-start:auto;background:#eaf1ff;border-color:#dbe7ff}
+.msg.theirs{margin-inline-end:auto}
+.msg.fromown{border-color:#bcd3ff;background:#f2f6ff}
+.mwho{font-size:11px;font-weight:800;color:#1f4fd6}
+.mbody{font-size:13.5px;font-weight:600;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.mtime{font-size:10.5px;color:#93a0b4;font-weight:700}
+.chatcompose{display:flex;gap:8px;padding:10px;border-top:1px solid #eef2f8;background:#fff}
+.chatcompose input{flex:1;height:44px;border:1px solid #e6ecf6;border-radius:12px;padding:0 13px;font-family:inherit;font-size:13.5px;font-weight:600;outline:0;min-width:0}
+.chatcompose input:focus{border-color:#9dbcff;box-shadow:0 0 0 3px rgba(59,123,255,.14)}

@@ -1,6 +1,6 @@
 /* فصلي — مساعد المدرس لإدارة الفصول */
 const LS='fasli.v1', SESS='fasli.session', TLS='fasli.trial', TSESS='fasli.trial.session';
-let DB=null, TAB='students', ATT_DATE=null, SQ='', CUR=null, TRIAL=false;
+let DB=null, TAB='students', ATT_DATE=null, SQ='', CUR=null, TRIAL=false, ONLINE=false, CHAT_ROOM='group', CHAT_ROWS=[], CHAT_TIMER=null, IMPORT_OFFER=null, AUTH_EMAIL='';
 
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -32,7 +32,8 @@ const I={
   wa:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.6a7.6 7.6 0 0 1-11.2 6.8L4 19.6l1.3-4.6A7.6 7.6 0 1 1 20 11.6z"/><path d="M9 9.4c.4 2.2 1.6 3.6 3.6 4.2"/></svg>',
   pctIco:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 18 18 6"/><circle cx="7.6" cy="7.6" r="2.1"/><circle cx="16.4" cy="16.4" r="2.1"/></svg>',
   download:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10"/><path d="M8 11l4 4 4-4"/><path d="M5 19.5h14"/></svg>',
-  upload:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M8 13l4-4 4 4"/><path d="M5 5h14"/></svg>'
+  upload:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M8 13l4-4 4 4"/><path d="M5 5h14"/></svg>',
+  chat:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12.5a7.5 7.5 0 0 1-10.9 6.7L4 20.5l1.4-4.7A7.5 7.5 0 1 1 20 12.5z"/><path d="M8.5 11.5h7M8.5 14.5h4"/></svg>'
 };
 
 /* ---------- dates & storage ---------- */
@@ -41,7 +42,7 @@ const todayStr=()=>ymd(new Date());
 function arDate(s){try{return new Intl.DateTimeFormat('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long'}).format(new Date(s+'T12:00:00'))}catch(e){return s}}
 function shortDate(s){const p=s.split('-');return p[2]+'/'+p[1]}
 function toast(m){const t=$('#toast');if(!t)return;t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2200)}
-function save(){try{localStorage.setItem(TRIAL?TLS:LS,JSON.stringify(DB))}catch(e){toast('مش قادر أحفظ على الجهاز')}}
+function save(){if(ONLINE&&!TRIAL)return;try{localStorage.setItem(TRIAL?TLS:LS,JSON.stringify(DB))}catch(e){toast('مش قادر أحفظ على الجهاز')}}
 function loadDB(){try{const r=localStorage.getItem(LS);if(r){DB=JSON.parse(r);return !!(DB&&DB.teacher)}}catch(e){}return false}
 async function hashPass(s){
   try{
@@ -125,10 +126,11 @@ function startTrial(){
   renderApp();
   toast('دي نسخة تجريبية — بيانات وهمية، وحسابك مش بتتأثر');
 }
-function endTrial(){
+async function endTrial(){
   TRIAL=false;
   try{localStorage.removeItem(TSESS)}catch(e){}
   closeModal();DB=null;
+  if(ONLINE){await enterOnline();return}
   if(loadDB())renderLogin();else renderSetup();
 }
 function trialBtn(){
@@ -137,56 +139,147 @@ function trialBtn(){
 }
 
 /* ---------- auth screens ---------- */
-function renderSetup(){
-  $('#root').innerHTML=`<div class="auth"><div class="authcard">
+function authShell(inner){
+  return `<div class="auth"><div class="authcard">
     <div class="authlogo">${I.logo}</div>
     <div class="authhead"><h1>فصلي</h1><p>مساعد المدرس لإدارة الفصول</p></div>
+    ${inner}
+  </div></div>`;
+}
+function authErr(t){const m=$('#m');if(m)m.textContent=t}
+function authMsg(m){
+  const s=String(m||'').toLowerCase();
+  if(s.indexOf('invalid login credentials')>=0)return 'الإيميل أو كلمة السر غلط';
+  if(s.indexOf('already registered')>=0||s.indexOf('already been registered')>=0)return 'الإيميل ده متسجل قبل كده — جرّب تسجيل الدخول';
+  if(s.indexOf('rate limit')>=0||s.indexOf('too many')>=0)return 'محاولات كتير — استنى دقيقة وجرّب تاني';
+  if(s.indexOf('password')>=0)return 'كلمة السر ضعيفة — 6 حروف على الأقل';
+  if(s.indexOf('email')>=0)return 'الإيميل مش مقبول — اتأكد منه';
+  return 'حصلت مشكلة: '+m;
+}
+function renderSetup(){
+  $('#root').innerHTML=authShell(`
     <div class="field"><label>اسم المدرس</label><input id="tn" placeholder="أ. محمد أحمد" maxlength="40"></div>
-    <div class="field"><label>الإيميل</label><input id="te" class="ltr" placeholder="teacher@example.com" maxlength="60"></div>
-    <div class="field"><label>كلمة السر</label><input id="tp" type="password" placeholder="6 حروف على الأقل" maxlength="60"></div>
+    <div class="field"><label>الإيميل</label><input id="te" class="ltr" placeholder="teacher@example.com" maxlength="60" autocomplete="email"></div>
+    <div class="field"><label>رقم التليفون</label><input id="tph" class="ltr" placeholder="+2010xxxxxxxx" maxlength="20" autocomplete="tel"></div>
+    <div class="field"><label>كلمة السر</label><input id="tp" type="password" placeholder="6 حروف على الأقل" maxlength="60" autocomplete="new-password"></div>
     <div class="field"><label>اسم الفصل</label><input id="tc" placeholder="مثال: 3/2" maxlength="20" value="3/2"></div>
     <button class="btn primary authbtn" id="mk">إنشاء الحساب</button>
     <div class="msg" id="m"></div>
     ${trialBtn()}
-    <p class="note trialnote">12 طالب وهمي بحضور ودرجات — تتفرج على النظام كله قبل ما تعمل حساب. التجربة في مساحة لوحدها، مش بتلمس أي بيانات حقيقية.</p>
-    <div class="authlinks">
-      <p class="note">البيانات تتحفظ على جهازك بس، وتقدر تصدّر نسخة احتياطية من الإعدادات في أي وقت.</p>
-    </div>
-  </div></div>`;
+    <p class="note trialnote">حسابك وبيانات فصلك بتتحفظ على السيرفر، وتقدر تدخل من أي جهاز بإيميلك وكلمة السر.</p>
+    <div class="authlinks"><p class="note">عندك حساب؟ <button class="linkbtn" data-act="go-login">تسجيل الدخول</button></p></div>
+  `);
   $('#mk').onclick=async()=>{
-    const n=$('#tn').value.trim(), e=$('#te').value.trim(), p=$('#tp').value, c=$('#tc').value.trim()||'3/2';
-    if(n.length<3){msg('اكتب اسم المدرس');return}
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){msg('اكتب إيميل صحيح');return}
-    if(p.length<6){msg('كلمة السر 6 حروف على الأقل');return}
-    DB={v:1,teacher:{name:n,email:e,hash:await hashPass(p)},className:c,students:[],attendance:{},assessments:[],grades:{}};
-    save();localStorage.setItem(SESS,'1');ATT_DATE=todayStr();TAB='students';CUR=null;renderApp();toast('أهلًا بيك في فصلي');
+    const n=$('#tn').value.trim().replace(/\s+/g,' ');
+    const e=$('#te').value.trim().toLowerCase();
+    const ph=$('#tph').value.replace(/[\s\-()]/g,'');
+    const pw=$('#tp').value, c=$('#tc').value.trim()||'3/2';
+    if(n.length<3){authErr('اكتب اسم المدرس');return}
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){authErr('اكتب إيميل صحيح');return}
+    if(!/^\+?\d{8,15}$/.test(ph)){authErr('اكتب رقم تليفون صحيح برمز الدولة');return}
+    if(pw.length<6){authErr('كلمة السر 6 حروف على الأقل');return}
+    const b=$('#mk');b.disabled=true;b.textContent='جاري إنشاء الحساب…';
+    const r=await Store.signUpTeacher({name:n,email:e,phone:ph,password:pw,className:c});
+    if(!r.ok){
+      b.disabled=false;b.textContent='إنشاء الحساب';
+      authErr(r.message==='confirm'?'الحساب اتعمل بس محتاج تأكيد الإيميل. جرّب تسجيل الدخول.':authMsg(r.message));
+      return;
+    }
+    AUTH_EMAIL=e;
+    await enterOnline('أهلًا بيك في فصلي');
   };
   $('#trial').onclick=startTrial;
-  function msg(t){$('#m').textContent=t}
 }
 function renderLogin(){
-  $('#root').innerHTML=`<div class="auth"><div class="authcard">
-    <div class="authlogo">${I.logo}</div>
-    <div class="authhead"><h1>فصلي</h1><p>مساعد المدرس لإدارة الفصول</p></div>
-    <div class="field"><label>الإيميل</label><input id="le" class="ltr" value="${esc(DB.teacher.email||'')}" maxlength="60"></div>
-    <div class="field"><label>كلمة السر</label><input id="lp" type="password" placeholder="كلمة السر" maxlength="60"></div>
+  $('#root').innerHTML=authShell(`
+    <div class="field"><label>الإيميل</label><input id="le" class="ltr" value="${esc(AUTH_EMAIL||'')}" maxlength="60" autocomplete="email"></div>
+    <div class="field"><label>كلمة السر</label><input id="lp" type="password" placeholder="كلمة السر" maxlength="60" autocomplete="current-password"></div>
     <button class="btn primary authbtn" id="li">تسجيل الدخول</button>
     <div class="msg" id="m"></div>
     ${trialBtn()}
-    <p class="note trialnote">تدخل ببيانات وهمية من غير كلمة سر — بيانات حسابك على الجهاز مش بتتأثر.</p>
-    <div class="authlinks"><p class="note">كلمة السر محفوظة على الجهاز ده بس. لو نسيتها، امسح البيانات من متصفح الجهاز وأنشئ حساب جديد.</p></div>
-  </div></div>`;
+    <div class="authlinks">
+      <p class="note"><button class="linkbtn" data-act="forgot">نسيت كلمة السر؟</button></p>
+      <p class="note">مالكش حساب؟ <button class="linkbtn" data-act="go-signup">إنشاء حساب جديد</button></p>
+    </div>
+  `);
   const go=async()=>{
-    const e=$('#le').value.trim(), p=$('#lp').value;
-    const h=await hashPass(p);
-    if(e.toLowerCase()!==String(DB.teacher.email||'').toLowerCase()||(DB.teacher.hash&&h!==DB.teacher.hash)){
-      $('#m').textContent='الإيميل أو كلمة السر غلط';return;
-    }
-    localStorage.setItem(SESS,'1');ATT_DATE=todayStr();TAB='students';CUR=null;renderApp();
+    const e=$('#le').value.trim().toLowerCase(), p=$('#lp').value;
+    if(!e||!p){authErr('اكتب الإيميل وكلمة السر');return}
+    const b=$('#li');b.disabled=true;b.textContent='جاري الدخول…';
+    const r=await Store.signIn(e,p);
+    if(!r.ok){b.disabled=false;b.textContent='تسجيل الدخول';authErr(authMsg(r.message));return}
+    AUTH_EMAIL=e;
+    const ok=await enterOnline('أهلًا بيك تاني');
+    if(!ok){b.disabled=false;b.textContent='تسجيل الدخول'}
   };
   $('#li').onclick=go;
   $('#lp').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
   $('#trial').onclick=startTrial;
+}
+function forgotModal(){
+  openModal(`<h3>استعادة كلمة السر</h3>
+    <p class="muted">اكتب إيميل حسابك، وهنبعتلك لينك تعمل بيه كلمة سر جديدة.</p>
+    <div class="field"><label>الإيميل</label><input id="fe" class="ltr" maxlength="60" value="${esc(AUTH_EMAIL||'')}"></div>
+    <div class="mact"><button class="btn primary" data-act="forgot-do">ابعت اللينك</button><button class="btn ghost" data-act="close-modal">إلغاء</button></div>`);
+}
+async function forgotDo(){
+  const e=$('#fe').value.trim().toLowerCase();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){toast('اكتب إيميل صحيح');return}
+  const r=await Store.resetPassword(e);
+  closeModal();
+  toast(r.ok?'لو الإيميل ده متسجل، اللينك في طريقه على بريدك':'مش قادر أبعت اللينك دلوقتي');
+}
+function renderNewPassword(){
+  $('#root').innerHTML=authShell(`
+    <div class="field"><label>كلمة السر الجديدة</label><input id="np" type="password" placeholder="6 حروف على الأقل" maxlength="60" autocomplete="new-password"></div>
+    <div class="field"><label>تأكيد كلمة السر</label><input id="np2" type="password" maxlength="60" autocomplete="new-password"></div>
+    <button class="btn primary authbtn" id="sp">حفظ كلمة السر</button>
+    <div class="msg" id="m"></div>
+  `);
+  $('#sp').onclick=async()=>{
+    const a=$('#np').value,b=$('#np2').value;
+    if(a.length<6){authErr('كلمة السر 6 حروف على الأقل');return}
+    if(a!==b){authErr('كلمتين السر مش زي بعض');return}
+    const r=await Store.setPassword(a);
+    if(!r.ok){authErr(authMsg(r.message));return}
+    try{history.replaceState(null,'',location.pathname)}catch(e){}
+    await enterOnline('اتغيرت كلمة السر');
+  };
+}
+
+/* ---------- online session ---------- */
+async function enterOnline(msg){
+  try{
+    ONLINE=true;
+    const db=await Store.classOf();
+    if(!db){ONLINE=false;await Store.signOut();toast('الحساب مش مكتمل — جرّب تسجيل الدخول تاني');renderLogin();return false}
+    DB=db;TRIAL=false;ATT_DATE=todayStr();CUR=null;
+    const legacy=loadDB();
+    let imported=false;try{imported=!!localStorage.getItem('fasli.imported')}catch(e){}
+    IMPORT_OFFER=(legacy&&legacy.students&&legacy.students.length&&!imported)?legacy:null;
+    routeFromHash();renderApp();
+    if(msg)toast(msg);
+    Store.touch();
+    return true;
+  }catch(e){
+    ONLINE=false;
+    toast('مش قادر أجيب بياناتك — '+e.message);
+    return false;
+  }
+}
+async function importLocalNow(){
+  const src=IMPORT_OFFER;if(!src)return;
+  confirmModal('استيراد بياناتك القديمة','هيتضاف '+src.students.length+' طالب من البيانات المحفوظة على الجهاز لحسابك، مع الحضور والدرجات. البيانات القديمة على الجهاز مش هتتمسح.','import-local-do','');
+}
+async function importLocalDo(){
+  const src=IMPORT_OFFER;if(!src)return;
+  closeModal();toast('جاري الاستيراد…');
+  const r=await Store.importLocal(src);
+  if(!r.ok){toast('الاستيراد وقف — '+r.message);return}
+  try{localStorage.setItem('fasli.imported',new Date().toISOString())}catch(e){}
+  IMPORT_OFFER=null;
+  DB=await Store.classOf();ATT_DATE=todayStr();CUR=null;renderApp();
+  toast('اتستورد '+r.students+' طالب و'+r.attendance+' تسجيل حضور');
 }
 
 /* ---------- app shell ---------- */
@@ -203,9 +296,10 @@ function renderApp(){
         <button class="iconbtn" data-act="settings" title="الإعدادات">${I.gear}</button>
       </div>
     </div>
+    ${IMPORT_OFFER?`<div class="demobar"><span>عندك ${IMPORT_OFFER.students.length} طالب محفوظين على المتصفح من نسخة فصلي القديمة. تحب تجيبهم لحسابك؟</span><button class="linkbtn" data-act="import-local">استيراد بياناتي</button></div>`:''}
     ${TRIAL?`<div class="demobar trialbar"><span>نسخة تجريبية — البيانات وهمية ومحفوظة لوحدها، مش على حسابك.</span><button class="linkbtn" data-act="exit-trial">اخرج من التجربة</button></div>`
     :DB.demo?`<div class="demobar"><span>بيانات تجريبية للتجربة — الطلاب والحضور والدرجات مش حقيقية.</span><button class="linkbtn" data-act="fresh">امسحها وابدأ بفصلي</button></div>`:''}
-    <div class="tabs">${tabBtn('students','الطلاب',I.users)}${tabBtn('attendance','الغياب',I.cal)}${tabBtn('grades','الدرجات',I.grades)}${tabBtn('honor','لوحة الشرف',I.trophy)}</div>
+    <div class="tabs">${tabBtn('students','الطلاب',I.users)}${tabBtn('attendance','الغياب',I.cal)}${tabBtn('grades','الدرجات',I.grades)}${tabBtn('honor','لوحة الشرف',I.trophy)}${tabBtn('chat','الشات',I.chat)}</div>
     <div id="pane"></div>
   </div>`;
   renderPane();
@@ -221,7 +315,7 @@ function routeFromHash(){
   const parts=h.split('/');
   const seg=parts[0],val=parts[1];
   if(seg==='student'&&val){TAB='students';CUR=val;}
-  else if(['students','attendance','grades','honor'].indexOf(seg)>=0){TAB=seg;CUR=null;}
+  else if(['students','attendance','grades','honor','chat'].indexOf(seg)>=0){TAB=seg;CUR=null;}
 }
 function tabBtn(k,label,ic){return `<button class="tab ${TAB===k?'on':''}" data-act="tab" data-t="${k}">${ic}<span>${label}</span></button>`}
 function renderPane(){
@@ -229,7 +323,9 @@ function renderPane(){
   if(TAB==='students')p.innerHTML=CUR?studentPage(CUR):studentsPane();
   else if(TAB==='attendance')p.innerHTML=attendancePane();
   else if(TAB==='grades')p.innerHTML=gradesPane();
+  else if(TAB==='chat')p.innerHTML=chatPane();
   else p.innerHTML=honorPane();
+  if(TAB==='chat')loadChat();else stopChatPoll();
   const q=$('#q');
   if(q)q.addEventListener('input',ev=>{SQ=ev.target.value;const g=$('#sgrid');if(g)g.innerHTML=studentCards()});
 }
@@ -270,23 +366,33 @@ function studentModal(id){
     <button class="btn ghost" data-act="close-modal">إلغاء</button></div>`);
   setTimeout(()=>{const el=$('#sn');if(el)el.focus()},40);
 }
-function saveStudent(id){
+async function saveStudent(id){
   const n=$('#sn').value.trim().replace(/\s+/g,' ');
   const p=$('#sp').value.replace(/[\s\-()]/g,'');
   if(n.length<2){toast('اكتب اسم الطالب');return}
   if(p&&!/^\+?\d{8,15}$/.test(p)){toast('رقم ولي الأمر لازم يكون أرقام برمز الدولة');return}
-  if(id){
-    const s=DB.students.find(x=>x.id===id);if(s){s.name=n;s.phone=p.replace(/^\+/,'')}
+  const ph=p.replace(/^\+/,'');
+  if(ONLINE){
+    const r=id?await Store.updateStudent(id,n,ph):await Store.addStudent(n,ph);
+    if(!r.ok){toast('مش قادر أحفظ — '+r.message);return}
+    if(id){const s=DB.students.find(x=>x.id===id);if(s){s.name=n;s.phone=ph}}
+    else DB.students.push({id:r.row.id,name:n,phone:ph});
   }else{
-    DB.students.push({id:uid(),name:n,phone:p.replace(/^\+/,'')});
+    if(id){
+      const s=DB.students.find(x=>x.id===id);if(s){s.name=n;s.phone=ph}
+    }else{
+      DB.students.push({id:uid(),name:n,phone:ph});
+    }
+    save();
   }
-  save();closeModal();renderApp();toast(id?'اتعدلت بيانات الطالب':'اتضاف الطالب');
+  closeModal();renderApp();toast(id?'اتعدلت بيانات الطالب':'اتضاف الطالب');
 }
 function delStudent(id){
   const s=DB.students.find(x=>x.id===id);if(!s)return;
   confirmModal('حذف الطالب','هيتشال '+s.name+' من الفصل مع حضوره ودرجاته. مش هينفع نرجّعه.','del-student-do','data-id="'+id+'"');
 }
-function delStudentDo(id){
+async function delStudentDo(id){
+  if(ONLINE){const r=await Store.deleteStudent(id);if(!r.ok){toast('مش قادر أحذف — '+r.message);return}}
   DB.students=DB.students.filter(s=>s.id!==id);
   Object.keys(DB.attendance).forEach(d=>{delete DB.attendance[d][id]});
   Object.keys(DB.grades).forEach(a=>{delete DB.grades[a][id]});
@@ -320,8 +426,9 @@ function attendancePane(){
     <div class="card list">${rows||'<div class="empty">مفيش طلاب لسه.</div>'}</div>`;
 }
 function chipsHtml(p,a,u){return `<span class="chip g">حاضر <b>${p}</b></span><span class="chip r">غائب <b>${a}</b></span><span class="chip n">لم يُسجَّل <b>${u}</b></span>`}
-function mark(id,v){
+async function mark(id,v){
   const d=ATT_DATE||todayStr();
+  if(ONLINE){const r=await Store.setMark(id,d,v);if(!r.ok){toast('مش قادر أسجل — '+r.message);return}}
   DB.attendance[d]=DB.attendance[d]||{};
   DB.attendance[d][id]=v;save();
   $$('[data-act="mark"][data-id="'+id+'"]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
@@ -332,8 +439,12 @@ function mark(id,v){
   const ch=$('#attchips');if(ch)ch.innerHTML=chipsHtml(p,a,DB.students.length-p-a);
   toast(v==='present'?'اتسجّل حاضر':'اتسجّل غائب');
 }
-function allPresent(){
+async function allPresent(){
   const d=ATT_DATE||todayStr();
+  if(ONLINE){
+    const r=await Store.setMarks(DB.students.map(s=>({studentId:s.id,day:d,status:'present'})));
+    if(!r.ok){toast('مش قادر أسجل — '+r.message);return}
+  }
   DB.attendance[d]=DB.attendance[d]||{};
   DB.students.forEach(s=>{DB.attendance[d][s.id]='present'});
   save();renderPane();toast('اتسجل الكل حاضر');
@@ -368,35 +479,47 @@ function assessModal(){
     <div class="mact"><button class="btn primary" data-act="save-assess">حفظ</button><button class="btn ghost" data-act="close-modal">إلغاء</button></div>`);
   setTimeout(()=>{const el=$('#an');if(el)el.focus()},40);
 }
-function saveAssess(){
+async function saveAssess(){
   const n=$('#an').value.trim(), m=parseFloat($('#am').value), d=$('#ad').value||todayStr();
   if(n.length<2){toast('اكتب اسم التقييم');return}
   if(!(m>0)){toast('الدرجة النهائية لازم تكون أكبر من صفر');return}
-  const a={id:uid(),name:n,max:m,date:d};
-  DB.assessments.push(a);DB.grades[a.id]={};
-  save();closeModal();renderApp();toast('اتضاف التقييم');
+  if(ONLINE){
+    const r=await Store.addAssessment(n,m,d);
+    if(!r.ok){toast('مش قادر أضيف التقييم — '+r.message);return}
+    DB.assessments.push({id:r.row.id,name:n,max:m,date:d});DB.grades[r.row.id]={};
+  }else{
+    const a={id:uid(),name:n,max:m,date:d};
+    DB.assessments.push(a);DB.grades[a.id]={};
+    save();
+  }
+  closeModal();renderApp();toast('اتضاف التقييم');
 }
 function delAssess(id){
   const a=DB.assessments.find(x=>x.id===id);if(!a)return;
   confirmModal('حذف التقييم','هيتشال «'+a.name+'» مع درجاته.','del-assess-do','data-id="'+id+'"');
 }
-function delAssessDo(id){
+async function delAssessDo(id){
+  if(ONLINE){const r=await Store.deleteAssessment(id);if(!r.ok){toast('مش قادر أحذف — '+r.message);return}}
   DB.assessments=DB.assessments.filter(a=>a.id!==id);
   delete DB.grades[id];
   save();closeModal();renderApp();toast('اتحذف التقييم');
 }
-function setGrade(input){
+async function setGrade(input){
   const a=DB.assessments.find(x=>x.id===input.dataset.a);if(!a)return;
   const s=input.dataset.s;
   const raw=input.value.trim();
   DB.grades[a.id]=DB.grades[a.id]||{};
+  let val=null;
   if(raw===''){delete DB.grades[a.id][s]}
   else{
     let v=parseFloat(raw.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)));
     if(isNaN(v)){input.value='';delete DB.grades[a.id][s]}
-    else{v=clamp(v,0,a.max);input.value=num(v);DB.grades[a.id][s]=v}
+    else{v=clamp(v,0,a.max);input.value=num(v);DB.grades[a.id][s]=v;val=v}
   }
-  save();
+  if(ONLINE){
+    const r=await Store.setGrade(a.id,s,val);
+    if(!r.ok){toast('مش قادر أحفظ الدرجة — '+r.message);return}
+  }else save();
   const tr=input.closest('tr');const avg=tr&&tr.querySelector('.avgc');
   if(avg)avg.textContent=pct(stats(s).gr);
 }
@@ -515,9 +638,10 @@ function settingsModal(){
       <input type="file" id="imp" accept="application/json,.json" style="display:none">
     </div>`);
 }
-function saveSettings(){
+async function saveSettings(){
   const c=$('#sc').value.trim()||'3/2', n=$('#stn').value.trim();
   if(n.length<3){toast('اكتب اسم المدرس');return}
+  if(ONLINE){const r=await Store.updateProfile(n,c);if(!r.ok){toast('مش قادر أحفظ — '+r.message);return}}
   DB.className=c;DB.teacher.name=n;save();closeModal();renderApp();toast('اتحفظت الإعدادات');
 }
 function exportData(){
@@ -533,10 +657,18 @@ function importData(file){
   if(!file)return;
   if(TRIAL){toast('الاستيراد مش متاح في التجربة — اعمل حساب الأول');return}
   const r=new FileReader();
-  r.onload=()=>{
+  r.onload=async()=>{
     try{
       const d=JSON.parse(r.result);
-      if(!d||!d.teacher||!Array.isArray(d.students))throw 0;
+      if(!d||!Array.isArray(d.students))throw 0;
+      if(ONLINE){
+        const res=await Store.importLocal(d);
+        if(!res.ok){toast('الاستيراد وقف — '+res.message);return}
+        DB=await Store.classOf();closeModal();CUR=null;renderApp();
+        toast('اتستورد '+res.students+' طالب و'+res.attendance+' تسجيل حضور');
+        return;
+      }
+      if(!d.teacher)throw 0;
       DB=d;save();closeModal();CUR=null;renderApp();toast('اتستوردت البيانات');
     }catch(e){toast('الملف مش نسخة صحيحة من فصلي')}
   };
@@ -563,7 +695,15 @@ document.addEventListener('click',e=>{
   if(act==='tab'){TAB=b.dataset.t;CUR=null;renderApp();}
   else if(act==='open'){CUR=id;renderApp();}
   else if(act==='back'){CUR=null;renderApp();}
-  else if(act==='logout'){if(TRIAL){endTrial();return}localStorage.removeItem(SESS);renderLogin();}
+  else if(act==='logout'){if(TRIAL){endTrial();return}if(ONLINE){Store.signOut();ONLINE=false;DB=null;stopChatPoll();renderLogin();return}localStorage.removeItem(SESS);renderLogin();}
+  else if(act==='go-login'){renderLogin();}
+  else if(act==='go-signup'){renderSetup();}
+  else if(act==='forgot'){forgotModal();}
+  else if(act==='forgot-do'){forgotDo();}
+  else if(act==='import-local'){importLocalNow();}
+  else if(act==='import-local-do'){importLocalDo();}
+  else if(act==='chat-room'){CHAT_ROOM=b.dataset.r;CHAT_ROWS=[];renderPane();}
+  else if(act==='chat-send'){chatSend();}
   else if(act==='exit-trial'){endTrial();}
   else if(act==='add-student'){studentModal(null);}
   else if(act==='edit-student'){studentModal(id);}
@@ -588,6 +728,13 @@ document.addEventListener('click',e=>{
   else if(act==='reset'){resetAll();}
   else if(act==='reset-do'){
     if(TRIAL){try{localStorage.removeItem(TLS);localStorage.removeItem(TSESS)}catch(e){}TRIAL=false;DB=null;closeModal();if(loadDB())renderLogin();else renderSetup();return}
+    if(ONLINE){
+      Store.clearClass().then(r=>{
+        if(!r.ok){toast('مش قادر أمسح — '+r.message);return}
+        DB.students=[];DB.attendance={};DB.assessments=[];DB.grades={};closeModal();CUR=null;TAB='students';renderApp();toast('اتمسحت بيانات الفصل');
+      });
+      return;
+    }
     localStorage.removeItem(LS);localStorage.removeItem(SESS);DB=null;closeModal();renderSetup();
   }
   else if(act==='close-modal'){closeModal();}
@@ -600,27 +747,112 @@ document.addEventListener('change',e=>{
 });
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
 
+/* ---------- chat ---------- */
+function dmRoom(){return 'dm:'+String((DB&&DB.teacher&&DB.teacher.id)||'')}
+function chatRowsHtml(){
+  const me=(DB&&DB.teacher&&DB.teacher.id)||'';
+  if(!CHAT_ROWS.length)return '<div class="empty sm">لسه مفيش رسائل هنا. ابدأ الكلام.</div>';
+  return CHAT_ROWS.map(m=>{
+    const mine=m.sender_id===me;
+    const t=new Date(m.created_at);
+    const hh=String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');
+    const day=t.toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'numeric'});
+    const who=m.sender_role==='owner'?'إدارة فصلي':m.sender_name;
+    return `<div class="msg ${mine?'mine':'theirs'}${m.sender_role==='owner'?' fromown':''}">
+      ${mine?'':`<span class="mwho">${esc(who)}</span>`}
+      <span class="mbody">${esc(m.body)}</span>
+      <span class="mtime" dir="ltr">${day} · ${hh}</span></div>`;
+  }).join('');
+}
+function chatPane(){
+  const seg=(k,l)=>`<button class="seg ${CHAT_ROOM===k?'on':''}" data-act="chat-room" data-r="${k}">${l}</button>`;
+  return `<div class="panehead">
+      <div><h2>الشات</h2><p class="sub">غرفة كل المعلمين مع بعض · وخط خاص بينك وبين إدارة فصلي</p></div>
+    </div>
+    <div class="segs">${seg('group','غرفة المعلمين')}${seg(dmRoom(),'رسالة للإدارة')}</div>
+    <div class="card chatcard">
+      <div class="chatlist" id="chatlist">${chatRowsHtml()}</div>
+      <div class="chatcompose">
+        <input id="chatin" placeholder="اكتب رسالتك…" maxlength="2000" autocomplete="off">
+        <button class="btn primary" data-act="chat-send">إرسال</button>
+      </div>
+    </div>`;
+}
+function bindChatInput(){
+  const i=$('#chatin');
+  if(i)i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();chatSend()}});
+}
+async function loadChat(){
+  if(!ONLINE||TRIAL){const b=$('#chatlist');if(b)b.innerHTML='<div class="empty sm">الشات بيشتغل على حسابك بعد التسجيل.</div>';return}
+  const room=CHAT_ROOM;
+  const r=await Store.messages(room);
+  if(TAB!=='chat')return;
+  if(!r.ok){const b=$('#chatlist');if(b)b.innerHTML='<div class="empty sm">مش قادر أجيب الرسائل دلوقتي</div>';return}
+  const box=$('#chatlist');
+  const atBottom=box?(box.scrollHeight-box.scrollTop-box.clientHeight<90):true;
+  CHAT_ROWS=r.rows;
+  if(box){box.innerHTML=chatRowsHtml();if(atBottom)box.scrollTop=box.scrollHeight}
+  bindChatInput();
+  startChatPoll();
+}
+function startChatPoll(){
+  stopChatPoll();
+  CHAT_TIMER=setInterval(async()=>{
+    if(TAB!=='chat'||!ONLINE)return;
+    const r=await Store.messages(CHAT_ROOM);
+    if(!r.ok||TAB!=='chat')return;
+    const old=CHAT_ROWS.length?CHAT_ROWS[CHAT_ROWS.length-1].id:'';
+    const now=r.rows.length?r.rows[r.rows.length-1].id:'';
+    if(r.rows.length!==CHAT_ROWS.length||old!==now){
+      const box=$('#chatlist');
+      const atBottom=box?(box.scrollHeight-box.scrollTop-box.clientHeight<90):true;
+      CHAT_ROWS=r.rows;
+      if(box){box.innerHTML=chatRowsHtml();if(atBottom)box.scrollTop=box.scrollHeight}
+    }
+  },8000);
+}
+function stopChatPoll(){if(CHAT_TIMER){clearInterval(CHAT_TIMER);CHAT_TIMER=null}}
+async function chatSend(){
+  const inp=$('#chatin');if(!inp)return;
+  const t=inp.value.trim();
+  if(!t)return;
+  inp.value='';
+  if(!ONLINE||TRIAL){toast('الشات بيشتغل على حسابك — التجربة من غير رسائل');return}
+  const r=await Store.send(CHAT_ROOM,t);
+  if(!r.ok){toast('الرسالة مبعتتش — '+r.message);inp.value=t;return}
+  CHAT_ROWS.push(r.row);
+  const box=$('#chatlist');
+  if(box){box.innerHTML=chatRowsHtml();box.scrollTop=box.scrollHeight}
+}
+
 /* ---------- boot ---------- */
-(function boot(){
+(async function boot(){
   const p=new URLSearchParams(location.search);
-  const pre=loadDB();
-  if(p.get('demo')==='1'&&!pre){DB=seedDemo();save();try{localStorage.setItem(SESS,'1')}catch(e){}}
-  const has=loadDB();
-  const trialOn=(()=>{try{return localStorage.getItem(TSESS)==='1'&&!!localStorage.getItem(TLS)}catch(e){return false}})();
-  if(has&&localStorage.getItem(SESS)==='1'){
-    ATT_DATE=(p.get('demo')==='1'&&datesDesc()[0])?datesDesc()[0]:todayStr();
-    routeFromHash();renderApp();
+  if(/type=recovery/.test(location.hash||'')||p.get('reset')==='1'){renderNewPassword();return}
+  let session=null;
+  try{session=await Store.session()}catch(e){}
+  if(session){
+    AUTH_EMAIL=session.user.email||'';
+    const ok=await enterOnline();
+    if(ok){
+      window.addEventListener('hashchange',()=>{if(DB&&!TRIAL){routeFromHash();renderApp()}});
+      return;
+    }
   }
-  else if(has){renderLogin();}
-  else if(trialOn){
+  const has=loadDB();
+  if(has)AUTH_EMAIL=DB.teacher.email||'';
+  const trialOn=(()=>{try{return localStorage.getItem(TSESS)==='1'&&!!localStorage.getItem(TLS)}catch(e){return false}})();
+  if(!has&&trialOn){
     TRIAL=true;
     try{DB=JSON.parse(localStorage.getItem(TLS))}catch(e){DB=null}
     if(!DB||!DB.teacher){DB=seedDemo();save()}
     ATT_DATE=todayStr();routeFromHash();renderApp();
   }
-  else{renderSetup();}
+  else if(has){renderLogin()}
+  else{renderSetup()}
   window.addEventListener('hashchange',()=>{
     if(!DB)return;
+    if(ONLINE&&!TRIAL){routeFromHash();renderApp();return}
     const live=(()=>{try{return TRIAL?localStorage.getItem(TSESS)==='1':localStorage.getItem(SESS)==='1'}catch(e){return false}})();
     if(!live)return;
     routeFromHash();renderApp();
