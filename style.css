@@ -1,13 +1,13 @@
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{
-  font-family:'Cairo',system-ui,-apple-system,'Segoe UI',sans-serif;
-  color:#16233d;
-  background:
-    radial-gradient(1200px 500px at 100% -10%, #dfe9ff 0%, rgba(223,233,255,0) 60%),
-    radial-gradient(900px 420px at -10% 0%, #e6f6ee 0%, rgba(230,246,238,0) 55%),
-    linear-gradient(180deg,#f6f9fe 0%,#eef2f9 60%,#f4f7fc 100%);
-  min-height:100vh;-webkit-font-smoothing:antialiased;
+ font-family:'Cairo',system-ui,-apple-system,'Segoe UI',sans-serif;
+ color:#16233d;
+ background:
+ radial-gradient(1200px 500px at 100% -10%, #dfe9ff 0%, rgba(223,233,255,0) 60%),
+ radial-gradient(900px 420px at -10% 0%, #e6f6ee 0%, rgba(230,246,238,0) 55%),
+ linear-gradient(180deg,#f6f9fe 0%,#eef2f9 60%,#f4f7fc 100%);
+ min-height:100vh;-webkit-font-smoothing:antialiased;
 }
 .wrap{max-width:1060px;margin:0 auto;padding:18px 16px 40px}
 h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.2px}
@@ -18,7 +18,7 @@ button{font-family:inherit}
 .brandline{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:11px}
 .brand .logo{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;color:#fff;
-  background:linear-gradient(140deg,#3b7bff,#1f4fd6);box-shadow:0 10px 22px rgba(47,107,255,.28)}
+ background:linear-gradient(140deg,#3b7bff,#1f4fd6);box-shadow:0 10px 22px rgba(47,107,255,.28)}
 .brand h1{font-size:21px;line-height:1.1}
 .brand p{margin:2px 0 0;font-size:11.5px;color:#7c8aa2;font-weight:600}
 .classbadge{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid #e6ecf6;border-radius:14px;padding:8px 12px;box-shadow:0 8px 20px rgba(23,43,77,.05)}
@@ -26,9 +26,9 @@ button{font-family:inherit}
 .classbadge span{font-size:11.5px;color:#7c8aa2;font-weight:600}
 .acct{display:flex;align-items:center;gap:8px}
 .acct .email{direction:ltr;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:#5b6b85;
-  background:#fff;border:1px solid #e6ecf6;border-radius:999px;padding:7px 12px;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ background:#fff;border:1px solid #e6ecf6;border-radius:999px;padding:7px 12px;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .logout{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #e6ecf6;color:#3f5b8f;
-  border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:700;cursor:pointer;transition:.15s}
+ border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:700;cursor:pointer;transition:.15s}
 .logout:hover{background:#f3f7ff;color:#1f4fd6;border-color:#d5e3ff}
 .iconbtn{width:36px;height:36px;display:grid;place-items:center;background:#fff;border:1px solid #e6ecf6;border-radius:11px;color:#5b6b85;cursor:pointer;transition:.15s}
 .iconbtn:hover{color:#1f4fd6;border-color:#d5e3ff;background:#f6f9ff}
@@ -36,15 +36,15 @@ button{font-family:inherit}
 
 /* ---------- tabs ---------- */
 .demobar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#fffaed;border:1px solid #f7e6c4;color:#8a6114;
-  border-radius:14px;padding:9px 14px;margin-bottom:12px;font-size:12px;font-weight:700}
+ border-radius:14px;padding:9px 14px;margin-bottom:12px;font-size:12px;font-weight:700}
 .demobar .linkbtn{color:#8a6114;text-decoration:underline}
 .demobar.trialbar{background:#eef3ff;border-color:#dbe7ff;color:#1f4fd6}
 .demobar.trialbar .linkbtn{color:#1f4fd6}
 .tabs{display:flex;gap:6px;background:#fff;border:1px solid #e6ecf6;border-radius:16px;padding:6px;margin-bottom:16px;
-  box-shadow:0 10px 26px rgba(23,43,77,.05);overflow-x:auto;scrollbar-width:none}
+ box-shadow:0 10px 26px rgba(23,43,77,.05);overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tab{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;border:0;background:transparent;
-  color:#5b6b85;font-size:13.5px;font-weight:700;padding:11px 16px;border-radius:11px;cursor:pointer;white-space:nowrap;transition:.15s}
+ color:#5b6b85;font-size:13.5px;font-weight:700;padding:11px 16px;border-radius:11px;cursor:pointer;white-space:nowrap;transition:.15s}
 .tab:hover{background:#f5f8ff;color:#2b4b8f}
 .tab.on{background:#eaf1ff;color:#1f4fd6;box-shadow:inset 0 0 0 1px #dbe7ff}
 
@@ -54,7 +54,7 @@ button{font-family:inherit}
 .sub{margin:3px 0 0;font-size:12.5px;color:#7c8aa2;font-weight:600}
 .toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:12px;padding:10px 16px;
-  font-size:13.5px;font-weight:700;cursor:pointer;transition:.15s;white-space:nowrap}
+ font-size:13.5px;font-weight:700;cursor:pointer;transition:.15s;white-space:nowrap}
 .btn.primary{background:linear-gradient(140deg,#3b7bff,#1f4fd6);color:#fff;box-shadow:0 10px 20px rgba(47,107,255,.24)}
 .btn.primary:hover{filter:brightness(1.05)}
 .btn.soft{background:#eef3ff;color:#1f4fd6}
@@ -79,10 +79,10 @@ button{font-family:inherit}
 /* ---------- students grid ---------- */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
 .scard{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e9eef6;border-radius:16px;padding:14px;
-  text-align:right;cursor:pointer;box-shadow:0 10px 24px rgba(23,43,77,.05);transition:.16s;font-family:inherit}
+ text-align:right;cursor:pointer;box-shadow:0 10px 24px rgba(23,43,77,.05);transition:.16s;font-family:inherit}
 .scard:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(23,43,77,.1);border-color:#dbe7ff}
 .av{width:42px;height:42px;flex:0 0 42px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:16px;
-  color:#1f4fd6;background:#eaf1ff}
+ color:#1f4fd6;background:#eaf1ff}
 .av.lg{width:56px;height:56px;flex-basis:56px;border-radius:18px;font-size:22px}
 .sinfo{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
 .sinfo b{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -103,7 +103,7 @@ button{font-family:inherit}
 .unset{font-size:10.5px;font-weight:700;color:#b4761a;background:#fff7e8;border:1px solid #f7e6c4;border-radius:99px;padding:2px 8px}
 .marks{display:flex;gap:8px}
 .mark{display:inline-flex;align-items:center;gap:6px;min-width:86px;justify-content:center;padding:9px 14px;border-radius:11px;
-  font-size:13px;font-weight:700;cursor:pointer;background:#fff;transition:.14s}
+ font-size:13px;font-weight:700;cursor:pointer;background:#fff;transition:.14s}
 .mark.p{border:1px solid #d6e9df;color:#0e7a4f}
 .mark.p:hover{background:#f2fbf6;border-color:#b8e3cd}
 .mark.p.on{background:#12a150;border-color:#12a150;color:#fff;box-shadow:0 8px 16px rgba(18,161,80,.24)}
@@ -132,7 +132,7 @@ button{font-family:inherit}
 /* ---------- honor ---------- */
 .podium{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px}
 .pcard{position:relative;background:#fff;border:1px solid #e9eef6;border-radius:18px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:8px;
-  box-shadow:0 12px 30px rgba(23,43,77,.06);overflow:hidden}
+ box-shadow:0 12px 30px rgba(23,43,77,.06);overflow:hidden}
 .pcard.p1{border-color:#f3e0a8;background:linear-gradient(180deg,#fffdf5,#fff)}
 .pcard.p2{background:linear-gradient(180deg,#fafcff,#fff)}
 .pcard.p3{background:linear-gradient(180deg,#fffaf7,#fff)}
@@ -190,7 +190,7 @@ button{font-family:inherit}
 .auth{min-height:100vh;display:grid;place-items:center;padding:22px 16px}
 .authcard{width:100%;max-width:420px;background:#fff;border:1px solid #e9eef6;border-radius:22px;padding:26px;box-shadow:0 24px 60px rgba(23,43,77,.12)}
 .authlogo{width:58px;height:58px;border-radius:19px;display:grid;place-items:center;color:#fff;margin:0 auto 12px;
-  background:linear-gradient(140deg,#3b7bff,#1f4fd6);box-shadow:0 14px 28px rgba(47,107,255,.3)}
+ background:linear-gradient(140deg,#3b7bff,#1f4fd6);box-shadow:0 14px 28px rgba(47,107,255,.3)}
 .authhead{text-align:center;margin-bottom:18px}
 .authhead h1{font-size:22px}
 .authhead p{margin:4px 0 0;font-size:12.5px;color:#7c8aa2;font-weight:600}
@@ -223,29 +223,29 @@ button{font-family:inherit}
 .mact{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .mact .btn{flex:1 1 auto}
 .toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,26px);background:#16233d;color:#fff;font-size:12.5px;font-weight:700;
-  padding:11px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:.22s;z-index:80;box-shadow:0 14px 30px rgba(10,20,40,.28)}
+ padding:11px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:.22s;z-index:80;box-shadow:0 14px 30px rgba(10,20,40,.28)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
 @media(max-width:640px){
-  .wrap{padding:14px 12px 32px}
-  .brand h1{font-size:19px}
-  .brand p{font-size:10.5px}
-  .classbadge{padding:6px 10px}
-  .acct .email{max-width:150px}
-  .stats{grid-template-columns:1fr;gap:9px}
-  .stat{padding:12px 14px}
-  .stat b{font-size:18px}
-  .tab{font-size:12.5px;padding:10px 12px}
-  .search input{width:120px}
-  .arow{padding:11px 12px}
-  .mark{min-width:72px;padding:8px 10px;font-size:12.5px}
-  .grow span:first-child{min-width:96px}
-  .sleft h2{font-size:17px}
-  .schead{padding:15px}
-  .sright{width:100%}
-  .sright .btn{flex:1}
-  .hn{min-width:84px;font-size:13px}
-  .authcard{padding:22px 18px}
+ .wrap{padding:14px 12px 32px}
+ .brand h1{font-size:19px}
+ .brand p{font-size:10.5px}
+ .classbadge{padding:6px 10px}
+ .acct .email{max-width:150px}
+ .stats{grid-template-columns:1fr;gap:9px}
+ .stat{padding:12px 14px}
+ .stat b{font-size:18px}
+ .tab{font-size:12.5px;padding:10px 12px}
+ .search input{width:120px}
+ .arow{padding:11px 12px}
+ .mark{min-width:72px;padding:8px 10px;font-size:12.5px}
+ .grow span:first-child{min-width:96px}
+ .sleft h2{font-size:17px}
+ .schead{padding:15px}
+ .sright{width:100%}
+ .sright .btn{flex:1}
+ .hn{min-width:84px;font-size:13px}
+ .authcard{padding:22px 18px}
 }
 
 /* ---------- الشات ---------- */
@@ -264,3 +264,10 @@ button{font-family:inherit}
 .chatcompose{display:flex;gap:8px;padding:10px;border-top:1px solid #eef2f8;background:#fff}
 .chatcompose input{flex:1;height:44px;border:1px solid #e6ecf6;border-radius:12px;padding:0 13px;font-family:inherit;font-size:13.5px;font-weight:600;outline:0;min-width:0}
 .chatcompose input:focus{border-color:#9dbcff;box-shadow:0 0 0 3px rgba(59,123,255,.14)}
+
+
+/* ---------- إصلاحات ---------- */
+/* رسالة الخطأ في شاشة الدخول ترجع شكلها الأصلي (كانت واخدة شكل فقاعة الشات) */
+.auth .msg{display:block;max-width:none;padding:0;border:0;background:none;box-shadow:none;color:#c02a20;font-size:12px;font-weight:700;margin-top:10px;min-height:16px}
+/* نص الرسائل في الشات بلون النص العادي مش أحمر */
+.chatlist .msg{color:#16233d;font-size:13.5px;font-weight:600;min-height:0;margin-top:0}
