@@ -3,7 +3,7 @@
 .otop{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
 .otop .brand{display:flex;align-items:center;gap:11px}
 .otop .brand .logo{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;color:#fff;
-  background:linear-gradient(140deg,#3b7bff,#1f4fd6);box-shadow:0 10px 22px rgba(47,107,255,.28)}
+ background:linear-gradient(140deg,#3b7bff,#1f4fd6);box-shadow:0 10px 22px rgba(47,107,255,.28)}
 .otop h1{font-size:21px;line-height:1.1}
 .otop p{margin:2px 0 0;font-size:11.5px;color:#7c8aa2;font-weight:600}
 
@@ -20,7 +20,7 @@
 .kpi .knote{display:block;font-size:11.5px;color:#8794a8;font-weight:600;margin-top:3px}
 
 .otabs{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #e6ecf6;border-radius:16px;padding:6px;margin-bottom:16px;
-  box-shadow:0 10px 26px rgba(23,43,77,.05);flex-wrap:wrap}
+ box-shadow:0 10px 26px rgba(23,43,77,.05);flex-wrap:wrap}
 .otab{border:0;background:transparent;color:#5b6b85;font-family:inherit;font-size:13.5px;font-weight:700;padding:10px 18px;border-radius:11px;cursor:pointer;transition:.15s}
 .otab:hover{background:#f5f8ff;color:#2b4b8f}
 .otab.on{background:#eaf1ff;color:#1f4fd6;box-shadow:inset 0 0 0 1px #dbe7ff}
@@ -82,7 +82,14 @@
 .chatcompose input:focus{border-color:#9dbcff;box-shadow:0 0 0 3px rgba(59,123,255,.14)}
 
 @media(max-width:760px){
-  .chatgrid{grid-template-columns:1fr}
-  .roomlist{max-height:200px}
-  .otable th:nth-child(6),.otable td:nth-child(6){display:none}
+ .chatgrid{grid-template-columns:1fr}
+ .roomlist{max-height:200px}
+ .otable th:nth-child(6),.otable td:nth-child(6){display:none}
 }
+
+
+/* ---------- إصلاحات ---------- */
+.auth .msg{display:block;max-width:none;padding:0;border:0;background:none;box-shadow:none;color:#c02a20;font-size:12px;font-weight:700;margin-top:10px;min-height:16px}
+.chatlist .msg{color:#16233d;font-size:13.5px;font-weight:600;min-height:0;margin-top:0}
+.panehead .search{max-width:360px;flex:1 1 240px}
+.search svg{width:17px;height:17px;flex:0 0 17px}
